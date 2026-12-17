@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40" fill="none" role="img" aria-label="AutomatIA Isotipo">
+  <defs>
+    <linearGradient id="autoTeal" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00B8A9"/>
+      <stop offset="100%" stop-color="#0EA5E9"/>
+    </linearGradient>
+    <linearGradient id="autoGold" x1="8" y1="8" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F5A623"/>
+      <stop offset="100%" stop-color="#FBBF24"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="36" height="36" rx="10" fill="#0A1628" stroke="url(#autoTeal)" stroke-width="2"/>
+  <path d="M12.5 27.5L19.2 11.5H21.6L28.3 27.5H24.9L23.4 23.7H17.3L15.8 27.5H12.5ZM18.4 20.9H22.3L20.35 15.7L18.4 20.9Z" fill="#F8FAFC"/>
+  <circle cx="29" cy="12" r="2.75" fill="url(#autoGold)"/>
+</svg>

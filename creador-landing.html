@@ -333,24 +333,21 @@
 
     <!-- MOTOR JAVASCRIPT DEL CREADOR (AIDA Generator & CRM Connector) -->
     <script>
-        /* Endpoint configurado de Google Sheets CRM de AutomatIA */
-        const CRM_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzRwRvf-wABZ6X1_3d9lWcFn-FuyAu631d1WFZi8Gt1se-Ohd4CHDTv43e3055gcrU/exec'; 
-        // Si el usuario no ha desplegado aún el script, usará respaldo transparente.
-
         let currentGeneratedHTML = '';
         let currentBusinessData = {};
         let currentBlobUrl = null;
 
-        // Auto-llenar parámetros desde la URL (soporta lead_name/nombre y lead_email/email)
+        // Recuperar datos guardados en sessionStorage (nunca PII en querystring)
         window.addEventListener('DOMContentLoaded', () => {
-            const urlParams = new URLSearchParams(window.location.search);
-            const nameParam = urlParams.get('lead_name') || urlParams.get('nombre') || '';
-            const emailParam = urlParams.get('lead_email') || urlParams.get('email') || '';
-            const businessParam = urlParams.get('business_name') || urlParams.get('negocio') || '';
-            
-            if (nameParam) document.getElementById('lead_name').value = nameParam;
-            if (emailParam) document.getElementById('lead_email').value = emailParam;
-            if (businessParam) document.getElementById('business_name').value = businessParam;
+            try {
+                if (window.location.search) {
+                    window.history.replaceState({}, document.title, window.location.pathname);
+                }
+                const savedName = sessionStorage.getItem('automatia_lead_name') || '';
+                const savedEmail = sessionStorage.getItem('automatia_lead_email') || '';
+                if (savedName) document.getElementById('lead_name').value = savedName;
+                if (savedEmail) document.getElementById('lead_email').value = savedEmail;
+            } catch (_) {}
         });
 
         // Manejador del Formulario Principal
@@ -365,7 +362,7 @@
         generatorForm.addEventListener('submit', async (e) => {
             e.preventDefault();
 
-            // 1. Recolectar datos
+            // 1. Recolectar datos y respaldar en sessionStorage (sin PII en URL)
             currentBusinessData = {
                 leadName: document.getElementById('lead_name').value.trim(),
                 leadEmail: document.getElementById('lead_email').value.trim(),
@@ -380,7 +377,12 @@
                 paletteTheme: document.getElementById('palette_theme').value
             };
 
-            // 2. Enviar lead al CRM silenciosamente (background)
+            try {
+                sessionStorage.setItem('automatia_lead_name', currentBusinessData.leadName);
+                sessionStorage.setItem('automatia_lead_email', currentBusinessData.leadEmail);
+            } catch (_) {}
+
+            // 2. Enviar lead de forma segura vía Vercel Function /api/leads
             sendLeadToCRM(currentBusinessData);
 
             // 3. Activar animación de progreso
@@ -399,46 +401,27 @@
             }, 2400);
         });
 
-        // Envío asíncrono al correo consultora.automatia@gmail.com y CRM de Google Sheets
-        function sendLeadToCRM(data) {
-            const payload = new URLSearchParams();
-            payload.append('nombre', data.leadName);
-            payload.append('email', data.leadEmail);
-            payload.append('whatsapp', data.whatsappNumber || 'No especificado');
-            payload.append('negocio', data.businessName);
-            payload.append('rubro', data.industry);
-            payload.append('oferta', data.mainOffer);
-            payload.append('avatar_cliente', data.targetAvatar);
-            payload.append('dolor_resuelto', data.painPoint);
-            payload.append('promesa_valor', data.valueProp);
-            payload.append('origen', `Generador Landing: ${data.businessName} (${data.industry})`);
-            payload.append('destinatario', 'consultora.automatia@gmail.com');
-            payload.append('_subject', 'New_Leads_AutomatIA — Generador de Landing');
-            payload.append('_template', 'table');
-            payload.append('_captcha', 'false');
-            payload.append('pagina', window.location.href);
-
-            // 1. Envío directo al correo de AutomatIA (entrega inmediata)
+        // Envío seguro vía Serverless Function /api/leads (sin exponer correos ni webhooks en el cliente)
+        async function sendLeadToCRM(data) {
             try {
-                fetch('https://formsubmit.co/ajax/consultora.automatia@gmail.com', {
+                const res = await fetch('/api/leads', {
                     method: 'POST',
-                    headers: { 'Accept': 'application/json' },
-                    body: payload
-                }).catch(err => console.log('Email dispatch logged:', err));
-            } catch (e) {}
-
-            // 2. Envío secundario al Web App de Google Sheets CRM
-            if (CRM_ENDPOINT) {
-                try {
-                    fetch(CRM_ENDPOINT, {
-                        method: 'POST',
-                        mode: 'no-cors',
-                        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                        body: payload
-                    }).catch(err => console.log('CRM info:', err));
-                } catch (e) {
-                    console.warn('CRM send error:', e);
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        nombre: data.leadName,
+                        email: data.leadEmail,
+                        whatsapp: data.whatsappNumber || '',
+                        plan: 'creador-landing',
+                        perfil: data.industry || '',
+                        origen: `Creador Landing IA: ${data.businessName} (${data.industry})`,
+                        funnel_stage: 'TOF'
+                    })
+                });
+                if (res.ok && typeof gtag === 'function') {
+                    gtag('event', 'lead_magnet_export', { event_category: 'LeadMagnet', event_label: data.industry });
                 }
+            } catch (e) {
+                console.warn('Error al registrar lead en /api/leads:', e);
             }
 
             // 3. Disparo de eventos de conversión para Analítica

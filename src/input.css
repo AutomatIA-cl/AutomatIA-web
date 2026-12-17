@@ -1,0 +1,66 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-padding-top: 5.5rem;
+    background-color: #060D18;
+    color: #F8FAFC;
+  }
+
+  body {
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: #060D18; }
+  ::-webkit-scrollbar-thumb { background: #1E293B; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #00B8A9; }
+}
+
+/* Patrón arquitectónico CSS/SVG ligero (0 KB JS, alto contraste WCAG AA/AAA) */
+.bg-dot-grid {
+  background-color: #060D18;
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(0, 184, 169, 0.14) 0%, rgba(6, 13, 24, 0) 52%),
+    radial-gradient(circle at 85% 20%, rgba(245, 166, 35, 0.08) 0%, rgba(6, 13, 24, 0) 40%),
+    radial-gradient(rgba(200, 208, 220, 0.11) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 28px 28px;
+}
+
+.surface-card {
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.45);
+}
+
+.surface-card:hover {
+  border-color: rgba(0, 184, 169, 0.38);
+}
+
+.surface-card-gold {
+  background: linear-gradient(180deg, rgba(245, 166, 35, 0.07) 0%, rgba(15, 23, 42, 0.85) 100%);
+  border: 1px solid rgba(245, 166, 35, 0.38);
+  box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.55);
+}
+
+/* Acordeón nativo accesible para Mini-FAQ */
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+details[open] .faq-chevron {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
